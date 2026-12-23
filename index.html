@@ -54,6 +54,27 @@ section{padding:clamp(88px,10vw,144px) 0;position:relative}
 .link-arrow svg{transition:transform .35s var(--ease)}
 .link-arrow:hover svg{transform:translateX(5px)}
 
+/* Holiday office notice */
+html:has(.holiday[open]){overflow:hidden}
+.holiday{margin:auto;width:min(520px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);border:0;border-radius:24px;background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.22);overscroll-behavior:contain}
+.holiday:not([open]){display:none}
+.holiday::backdrop{background:rgba(16,30,23,.58);backdrop-filter:blur(4px)}
+.holiday-lights{display:block;width:100%;color:var(--green)}
+.holiday-close{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--green)}
+.holiday-close:hover{background:var(--paper-2)}
+.holiday-copy{padding:12px clamp(20px,6vw,46px) clamp(28px,6vw,40px)}
+.holiday h2{font-size:clamp(1.85rem,7.5vw,2.75rem);line-height:1.12;font-weight:500;letter-spacing:-.035em;color:var(--green)}
+.holiday p{margin-top:16px;font-size:clamp(1rem,3.6vw,1.125rem);line-height:1.55;text-wrap:balance}
+.holiday strong{display:block;font-weight:600;color:var(--green)}
+.holiday .btn{margin-top:26px}
+@media(max-height:480px){
+  .holiday-lights{display:none}
+  .holiday-copy{padding:20px 24px}
+  .holiday h2{font-size:1.75rem;padding:0 32px}
+  .holiday p{margin-top:10px;font-size:1rem;line-height:1.4}
+  .holiday .btn{margin-top:16px;padding-block:10px}
+}
+
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:100;transition:background .45s var(--ease),box-shadow .45s var(--ease)}
 .nav-inner{max-width:var(--shell);margin:0 auto;padding:0 clamp(20px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:24px;height:78px;transition:height .45s var(--ease)}
@@ -796,7 +817,63 @@ body.menu-open .nav-toggle span:nth-child(3){transform:translateY(-7.5px) rotate
   </div>
 </footer>
 
+<dialog class="holiday" id="holiday" aria-labelledby="holiday-title" aria-describedby="holiday-message">
+  <form method="dialog">
+    <button class="holiday-close" aria-label="Close holiday notice">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
+    </button>
+    <svg class="holiday-lights" viewBox="0 0 520 108" aria-hidden="true">
+      <defs>
+        <g id="bulb">
+          <path fill="var(--green)" d="M-4 -1h8v9h-8z"/>
+          <path fill="currentColor" d="M-4 7C-12 13-4 28 0 28S12 13 4 7Z"/>
+          <path d="M-3 12q-1 3 1 7" fill="none" stroke="white" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <path id="glint" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#D59B32"/>
+      </defs>
+      <path d="M-10 6Q220 106 450 -6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <use href="#bulb" transform="translate(34 23) rotate(22)" color="#E8AE3D"/>
+      <use href="#bulb" transform="translate(91 40) rotate(10)" color="var(--green-bright)"/>
+      <use href="#bulb" transform="translate(152 50) rotate(12)" color="var(--abev)"/>
+      <use href="#bulb" transform="translate(216 53)" color="#E8AE3D"/>
+      <use href="#bulb" transform="translate(280 48) rotate(-12)" color="var(--green-bright)"/>
+      <use href="#bulb" transform="translate(341 36) rotate(-9)" color="#E8AE3D"/>
+      <use href="#bulb" transform="translate(399 16) rotate(-24)" color="var(--abev)"/>
+      <use href="#glint" x="58" y="72"/><use href="#glint" x="181" y="25"/>
+      <use href="#glint" x="321" y="87"/><use href="#glint" x="433" y="59"/>
+    </svg>
+    <div class="holiday-copy">
+      <h2 id="holiday-title">Happy holidays!</h2>
+      <div id="holiday-message">
+        <p>Our office will be closed <strong>December&nbsp;24 through January&nbsp;1</strong> so our team can spend time with their families.</p>
+        <p>We’ll return all calls and emails after the holidays.</p>
+      </div>
+      <button class="btn btn-dark" autofocus>Continue to site</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
+(function(){
+  // Atlanta is on Eastern Standard Time throughout this holiday break.
+  var notice = document.getElementById('holiday');
+  var ends = Date.parse('2027-01-02T00:00:00-05:00');
+  var now = Date.now();
+  if(!notice.showModal || now < Date.parse('2026-12-23T00:00:00-05:00') || now >= ends) return;
+
+  var key = 'abev-holiday-2026-dismissed';
+  try { if(sessionStorage.getItem(key)) return; } catch(e) { /* Storage is optional. */ }
+  notice.showModal();
+  var expiry = setTimeout(function(){ notice.close(); }, ends - now);
+  notice.addEventListener('click', function(event){
+    if(event.target === notice) notice.close();
+  });
+  notice.addEventListener('close', function(){
+    clearTimeout(expiry);
+    try { sessionStorage.setItem(key, '1'); } catch(e) { /* Storage is optional. */ }
+  });
+})();
+
 (function(){
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var nav = document.getElementById('nav');
